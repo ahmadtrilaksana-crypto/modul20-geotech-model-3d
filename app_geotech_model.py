@@ -342,11 +342,78 @@ with tabs[0]:
             )
 
     if show_holes:
+        # 1. Garis sumbu bor utuh dari collar ke dasar lubang bor
+        hx, hy, hz = [], [], []
+        for bh_id, grp_bh in int_df.groupby("BHID", sort=False):
+            g_sorted = grp_bh.sort_values("From")
+            hx.extend(g_sorted["X"].tolist() + [None])
+            hy.extend(g_sorted["Y"].tolist() + [None])
+            hz.extend(g_sorted["Z"].tolist() + [None])
+        if hx:
+            fig3d.add_trace(
+                go.Scatter3d(
+                    x=hx, y=hy, z=hz,
+                    mode="lines",
+                    line=dict(color="rgba(226, 232, 240, 0.35)", width=1.6),
+                    name="Jejak Lubang Bor 3D",
+                    hoverinfo="skip",
+                )
+            )
+
+        # 2. Interval batang bor utuh berwarna mengikuti Tipe 3D Solid aktif
+        hole_attr = solid_type_mode
+        int_col_map = {"c": "c_kPa", "phi": "phi_deg", "E": "E_GPa"}
+        df_h = int_df[int_df["Litologi"].astype(str).isin(active_layers)] if hole_attr == "Litologi" else int_df
+        if len(df_h) > 4500:
+            df_h = df_h.iloc[:: max(1, len(df_h) // 4500)]
+
+        if hole_attr in ("Litologi", "RMR_Class"):
+            h_cmap = LITH_COLORS if hole_attr == "Litologi" else RMR_CLASS_COLORS
+            for cat_h, grp_h in df_h.groupby(hole_attr):
+                fig3d.add_trace(
+                    go.Scatter3d(
+                        x=grp_h["X"], y=grp_h["Y"], z=grp_h["Z"],
+                        mode="markers",
+                        marker=dict(size=3.6, color=h_cmap.get(str(cat_h), "#38bdf8"), opacity=0.95),
+                        text=[
+                            f"<b>{b}</b> ({f:.1f}–{t:.1f} m)<br>Litologi: {l} | {rc}<br>RMR: {r:.1f} | RQD: {q:.1f}%"
+                            for b, f, t, l, rc, r, q in zip(
+                                grp_h["BHID"], grp_h["From"], grp_h["To"], grp_h["Litologi"], grp_h["RMR_Class"], grp_h["RMR"], grp_h["RQD"]
+                            )
+                        ],
+                        hoverinfo="text",
+                        name=f"Bor ({hole_attr}): {cat_h}",
+                    )
+                )
+        else:
+            src_col_h = int_col_map.get(hole_attr, hole_attr)
+            if src_col_h in df_h.columns:
+                fig3d.add_trace(
+                    go.Scatter3d(
+                        x=df_h["X"], y=df_h["Y"], z=df_h["Z"],
+                        mode="markers",
+                        marker=dict(
+                            size=3.6,
+                            color=df_h[src_col_h],
+                            colorscale="RdYlGn" if hole_attr in ("RMR", "RQD", "GSI") else "Viridis",
+                            colorbar=dict(title=f"Bor {hole_attr}", x=1.08),
+                            opacity=0.95,
+                        ),
+                        text=[
+                            f"<b>{b}</b> ({f:.1f}–{t:.1f} m)<br>Litologi: {l}<br>{hole_attr}: {v:.2f}"
+                            for b, f, t, l, v in zip(df_h["BHID"], df_h["From"], df_h["To"], df_h["Litologi"], df_h[src_col_h])
+                        ],
+                        hoverinfo="text",
+                        name=f"Bor ({hole_attr})",
+                    )
+                )
+
+        # 3. Titik Collar di permukaan
         fig3d.add_trace(
             go.Scatter3d(
                 x=collar_df["X"], y=collar_df["Y"], z=collar_df["Z"],
                 mode="markers",
-                marker=dict(size=3.2, color="#ffffff"),
+                marker=dict(size=3.5, color="#ffffff"),
                 text=collar_df["BHID"],
                 name="Collar Bor",
             )
