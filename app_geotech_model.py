@@ -44,6 +44,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+from core.auth_portal import check_authentication, render_auth_sidebar
+check_authentication("Modul 20: Trilaksana 3D Geotech Model Builder")
+render_auth_sidebar()
+
 st.markdown(
     """
     <style>
@@ -63,10 +67,10 @@ st.markdown(
 st.markdown(
     """
     <div class="hero-box">
-      <div class="hero-title">🪨 Modul 20: Geotech Model Builder 3D (Leapfrog-Style)</div>
+      <div class="hero-title">🪨 Modul 20: Geotech Model Builder 3D</div>
       <div class="hero-sub">
         Implicit Surface Modeling (RBF + Marching Cubes) • RQD, RMR (Bieniawski 1989), GSI, Hoek-Brown &amp; Mohr-Coulomb •
-        Domained 3D Block Model &amp; Ekspor Surpac/Datamine (.csv, .obj, .stl, .dxf)
+        Domained 3D Block Model &amp; Ekspor CAD/GIS Universal (.csv, .obj, .stl, .dxf)
       </div>
     </div>
     """,
@@ -459,7 +463,7 @@ with tabs[3]:
     solid_opts = ["Litologi", "RMR_Class", "RMR", "RQD", "GSI", "c", "phi", "UCS", "E"]
     default_exp_idx = solid_opts.index(solid_type_mode) if solid_type_mode in solid_opts else 0
     export_solid_type = st.radio(
-        "Pilih Tipe 3D Solid yang Ingin Diekspor (.obj / .stl / .dxf Surpac):",
+        "Pilih Tipe 3D Solid yang Ingin Diekspor (.obj / .stl / .dxf):",
         options=solid_opts,
         index=default_exp_idx,
         horizontal=True,
@@ -529,7 +533,7 @@ with tabs[3]:
             use_container_width=True,
         )
 
-    st.markdown("**Preview 50 Baris Pertama `Geotech_Block_Model_3D.csv` (Siap untuk Surpac/Datamine & Tahap 2):**")
+    st.markdown("**Preview 50 Baris Pertama `Geotech_Block_Model_3D.csv` (Siap untuk Software CAD/Tambang & Tahap 2):**")
     st.dataframe(bm_df.head(50), use_container_width=True, hide_index=True)
 
 # -----------------------------------------------------------------------------
