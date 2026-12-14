@@ -1,6 +1,6 @@
 """
 =============================================================================
-MODUL 20: ENGINE PEMODELAN GEOTEKNIK 3D (LEAPFROG-STYLE)
+MODUL 20: ENGINE PEMODELAN GEOTEKNIK 3D TRILAKSANA
 Clean-room implementation:
 - Desurvey lubang bor 3D (Collar + Survey + Lithology + Geotech Log)
 - Klasifikasi Massa Batuan: RQD (%), RMR (Bieniawski 1989), GSI
