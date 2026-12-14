@@ -57,7 +57,7 @@ def check_authentication(module_title=None):
         </div>
         <h1 style="color: #ffffff; font-size: 28px; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.5px;">THE TRILAKSANA FRAMEWORK — MODUL 20</h1>
         <div style="color: #94a3b8; font-size: 14px; margin-bottom: 16px; font-weight: 500;">
-            Sistem Intelijen Ekonometrika Makro-Tambang, Hilirisasi &amp; Proyeksi PDB Nasional &bull; Dr. Ir. Ahmad Raymond Trilaksana, S.T., M.Ak., IPM, ASEAN Eng.
+            Sistem Intelijen Geoteknik 3D Makro-Tambang, Hilirisasi &amp; Proyeksi PDB Nasional &bull; Dr. Ir. Ahmad Raymond Trilaksana, S.T., M.Ak., IPM, ASEAN Eng.
         </div>
         <div style="background: rgba(255, 255, 255, 0.04); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 18px; font-size: 13px; color: #cbd5e1; max-width: 680px; margin: 0 auto; text-align: left; line-height: 1.5;">
             🔒 <b>Pemberitahuan Lisensi &amp; Telemetri Terpadu:</b> Modul 20 ini terhubung langsung ke Cloud Portal <a href="https://www.trilaksanamining.my.id" target="_blank" style="color: #38bdf8;">www.trilaksanamining.my.id</a> &amp; Sistem Telemetri Telegram. Silakan masuk menggunakan akun resmi Anda atau gunakan <b>Akses Cepat Live Show</b> di bawah ini.
