@@ -102,7 +102,7 @@ def prepare_125_sample_dataset(target_dir: str) -> dict:
 def generate_layered_200_drillholes(seed: int = 101) -> dict:
     """
     Generator 200 titik bor geoteknik berlapis (Topsoil, Soil/Clay, Andesit Lapuk, Andesit Segar, Kuarsa)
-    untuk simulasi lereng/batuan keras bergaya Leapfrog.
+    untuk simulasi lereng/batuan keras 3D Implisit.
     """
     rng = np.random.default_rng(seed)
     xs = np.linspace(1000.0, 1450.0, 16)
