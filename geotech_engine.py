@@ -405,7 +405,7 @@ def build_lithology_solids_3d(
 
     nx = int(grid_res)
     ny = int(grid_res)
-    nz = max(14, int(grid_res * 0.65))
+    nz = max(24, int(grid_res * 0.9))
 
     xs = np.linspace(x_min - dx_pad, x_max + dx_pad, nx)
     ys = np.linspace(y_min - dy_pad, y_max + dy_pad, ny)
@@ -414,8 +414,8 @@ def build_lithology_solids_3d(
     grid_pts = np.column_stack([gx.ravel(), gy.ravel(), gz.ravel()])
 
     # Subsample titik jika > 1800 agar RBF tetap cepat & hemat RAM
-    if len(pts) > 1800:
-        step = max(1, len(pts) // 1600)
+    if len(pts) > 4000:
+        step = max(1, len(pts) // 3600)
         pts_fit = pts[::step]
         liths_fit = liths[::step]
     else:
@@ -441,7 +441,7 @@ def build_lithology_solids_3d(
 
         if "RBF" in method:
             try:
-                rbf = RBFInterpolator(pts_norm, indicator, kernel="thin_plate_spline", smoothing=0.08)
+                rbf = RBFInterpolator(pts_norm, indicator, kernel="thin_plate_spline", smoothing=0.003)
                 field = rbf(grid_norm).reshape((nx, ny, nz))
             except Exception:
                 dists, idxs = tree_fit.query(grid_norm, k=min(8, len(pts_norm)))
