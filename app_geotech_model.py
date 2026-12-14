@@ -1,6 +1,6 @@
 """
 =============================================================================
-MODUL 20: GEOTECH MODEL BUILDER 3D (LEAPFROG-STYLE)
+MODUL 20: TRILAKSANA 3D GEOTECH MODEL BUILDER
 Trilaksana Mining Suite - Tahap 1
 Lead Architect: Dr. Ir. Ahmad Raymond Trilaksana, S.T., M.Ak., IPM, ASEAN Eng.
 =============================================================================
