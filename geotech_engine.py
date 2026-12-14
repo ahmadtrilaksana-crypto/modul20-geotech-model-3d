@@ -166,7 +166,7 @@ def hoek_brown_to_mohr_coulomb(
 
 def standardize_geotech_table(df: pd.DataFrame, table_type: str = "collar") -> pd.DataFrame:
     """
-    Standardisasi nama kolom secara dinamis (tahan huruf besar/kecil, spasi, BOM, garis bawah, & alias Surpac/Datamine).
+    Standardisasi nama kolom secara dinamis (tahan huruf besar/kecil, spasi, BOM, garis bawah, & alias CAD/GIS Universal).
     """
     if df is None or len(df.columns) == 0:
         return df
@@ -390,7 +390,7 @@ def build_lithology_solids_3d(
 ) -> dict:
     """
     Membangun Wireframe & 3D Solid tertutup per domain litologi menggunakan:
-    - 'Implicit RBF + Marching Cubes' (Leapfrog-style)
+    - 'Implicit RBF + Marching Cubes'
     - 'Indicator IDW (Discrete)'
     """
     pts = intervals_df[["X", "Y", "Z"]].values
@@ -859,7 +859,7 @@ def export_meshes_stl(solids: dict) -> str:
 
 
 def export_meshes_dxf(solids: dict) -> str:
-    """Ekspor 3DFACE DXF kompatibel dengan Surpac, Datamine & AutoCAD."""
+    """Ekspor 3DFACE DXF kompatibel dengan Software CAD & Pertambangan 3D."""
     import re
     lines = ["0", "SECTION", "2", "ENTITIES"]
     color_map = {
