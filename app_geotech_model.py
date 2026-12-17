@@ -45,6 +45,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+import core.cloud_auth
+import core.auth_portal
+importlib.reload(core.cloud_auth)
+importlib.reload(core.auth_portal)
 from core.auth_portal import check_authentication, render_auth_sidebar
 check_authentication("Modul 20: Trilaksana 3D Geotech Model Builder")
 render_auth_sidebar()
