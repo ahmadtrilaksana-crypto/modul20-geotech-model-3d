@@ -36,6 +36,7 @@ from geotech_engine import (
     export_meshes_dxf_zip,
     generate_geotech_report_html,
 )
+from project_io_m20 import serialize_m20art, deserialize_m20art
 
 st.set_page_config(
     page_title="Modul 20: Geotech Model Builder 3D - Trilaksana Mining Suite",
@@ -47,6 +48,59 @@ st.set_page_config(
 from core.auth_portal import check_authentication, render_auth_sidebar
 check_authentication("Modul 20: Trilaksana 3D Geotech Model Builder")
 render_auth_sidebar()
+
+if "lith_props_df" not in st.session_state:
+    st.session_state["lith_props_df"] = DEFAULT_LITHOLOGY_PROPERTIES.copy()
+
+with st.sidebar.expander("💾 Simpan / Buka Project (.m20art)", expanded=False):
+    m20_proj_name = st.text_input("Nama Project:", value=st.session_state.get("m20_proj_name", "GeotechModel3D_M20"), key="m20_proj_name")
+    up_m20art = st.file_uploader("📂 Open Project (.m20art)", type=["m20art"], key="m20art_uploader")
+    if up_m20art is not None:
+        up_sig = f"{up_m20art.name}:{up_m20art.size}"
+        if st.session_state.get("m20art_loaded_sig") != up_sig:
+            try:
+                loaded = deserialize_m20art(up_m20art.getvalue())
+                man = loaded["manifest"]
+                sb = man.get("sidebar", {})
+                if loaded.get("lith_props_df") is not None:
+                    st.session_state["lith_props_df"] = loaded["lith_props_df"]
+                if loaded.get("uploaded_drillholes") is not None:
+                    st.session_state["m20_uploaded_drillholes"] = loaded["uploaded_drillholes"]
+                else:
+                    st.session_state.pop("m20_uploaded_drillholes", None)
+                for wk, wv in sb.items():
+                    if wv is not None:
+                        st.session_state[wk] = wv
+                st.session_state["m20art_loaded_sig"] = up_sig
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Gagal membuka .m20art: {exc}")
+
+    _m20_sb = {
+        k: st.session_state.get(k)
+        for k in [
+            "m20_data_mode", "m20_solid_method", "m20_grid_res", "m20_comp_len",
+            "m20_interp_method", "m20_xinc", "m20_yinc", "m20_zinc",
+        ]
+        if k in st.session_state
+    }
+    _m20_bytes = serialize_m20art(
+        project_name=m20_proj_name,
+        data_mode=str(st.session_state.get("m20_data_mode", "125 Titik Bor Asli + Geotech Log")),
+        sidebar_state=_m20_sb,
+        lith_props_df=st.session_state["lith_props_df"],
+        uploaded_drillholes=st.session_state.get("m20_uploaded_drillholes")
+        if str(st.session_state.get("m20_data_mode", "")).startswith("Upload")
+        else None,
+    )
+    _safe_m20 = "".join(c if c.isalnum() or c in "-_" else "_" for c in m20_proj_name.strip()) or "GeotechModel3D_M20"
+    st.download_button(
+        "💾 Save Project (.m20art)",
+        data=_m20_bytes,
+        file_name=f"{_safe_m20}.m20art",
+        mime="application/octet-stream",
+        use_container_width=True,
+    )
 
 st.markdown(
     """
@@ -91,6 +145,7 @@ data_mode = st.sidebar.radio(
         "200 Titik Bor Berlapis (Topsoil–Andesit–Kuarsa)",
         "Upload File CSV Sendiri",
     ],
+    key="m20_data_mode",
 )
 
 if data_mode.startswith("125"):
@@ -110,6 +165,7 @@ else:
             df_raw = pd.read_csv(uf, sep=None, engine="python")
         return standardize_geotech_table(df_raw, ttype)
 
+    saved_dh = st.session_state.get("m20_uploaded_drillholes")
     if up_c and up_s and up_l:
         raw_data = {
             "collar": _read_up(up_c, "collar"),
@@ -117,6 +173,10 @@ else:
             "lithology": _read_up(up_l, "lithology"),
             "geotech": _read_up(up_g, "geotech") if up_g else None,
         }
+        st.session_state["m20_uploaded_drillholes"] = raw_data
+    elif saved_dh is not None:
+        raw_data = saved_dh
+        st.sidebar.info("📂 Data bor dipulihkan dari file project `.m20art`.")
     else:
         st.sidebar.warning("Menunggu unggahan file CSV di atas.")
         st.info(
@@ -140,13 +200,15 @@ st.sidebar.header("🧊 2. Parameter Solid & Block Model")
 solid_method = st.sidebar.selectbox(
     "Metode Wireframe / Solid 3D:",
     ["Implicit RBF + Marching Cubes", "Indicator IDW (Discrete)"],
+    key="m20_solid_method",
 )
-grid_res = st.sidebar.slider("Resolusi Grid Solid 3D:", min_value=18, max_value=36, value=24, step=2)
-comp_len = st.sidebar.slider("Panjang Komposit Bor (m):", min_value=1.0, max_value=5.0, value=2.0, step=0.5)
+grid_res = st.sidebar.slider("Resolusi Grid Solid 3D:", min_value=18, max_value=36, value=24, step=2, key="m20_grid_res")
+comp_len = st.sidebar.slider("Panjang Komposit Bor (m):", min_value=1.0, max_value=5.0, value=2.0, step=0.5, key="m20_comp_len")
 
 interp_method = st.sidebar.selectbox(
     "Interpolasi Properti (Domained):",
     ["Domained IDW 3D", "Domained Ordinary Kriging 3D"],
+    key="m20_interp_method",
 )
 
 # Otomatis sesuaikan ukuran blok default berdasarkan rentang koordinat data
@@ -154,9 +216,9 @@ x_span = float(collar_df["X"].max() - collar_df["X"].min())
 y_span = float(collar_df["Y"].max() - collar_df["Y"].min())
 default_xy = max(10.0, round(max(x_span, y_span) / 36.0, 0))
 c_blk1, c_blk2, c_blk3 = st.sidebar.columns(3)
-xinc = c_blk1.number_input("XINC (m)", min_value=5.0, max_value=100.0, value=float(default_xy), step=5.0)
-yinc = c_blk2.number_input("YINC (m)", min_value=5.0, max_value=100.0, value=float(default_xy), step=5.0)
-zinc = c_blk3.number_input("ZINC (m)", min_value=1.0, max_value=20.0, value=4.0, step=1.0)
+xinc = c_blk1.number_input("XINC (m)", min_value=5.0, max_value=100.0, value=float(default_xy), step=5.0, key="m20_xinc")
+yinc = c_blk2.number_input("YINC (m)", min_value=5.0, max_value=100.0, value=float(default_xy), step=5.0, key="m20_yinc")
+zinc = c_blk3.number_input("ZINC (m)", min_value=1.0, max_value=20.0, value=4.0, step=1.0, key="m20_zinc")
 
 if "lith_props_df" not in st.session_state:
     st.session_state["lith_props_df"] = DEFAULT_LITHOLOGY_PROPERTIES.copy()
